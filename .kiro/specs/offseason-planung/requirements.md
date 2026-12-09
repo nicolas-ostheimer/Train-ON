@@ -131,3 +131,15 @@ Akzeptanzkriterien:
 - Keine Gewichts-Rundungslogik.
 - Keine automatische Umstrukturierung bestehender Daten.
 - Saison-Planung (nach 21.03.) ist nicht Teil dieser Spec.
+
+## Dauer-Konventionen für Musterdaten (ab V1.6, verbindlich)
+
+Diese Regeln gelten für jede künftige Generierung von `src/data/demoData.ts`
+(Skript: `scripts/genDemo.mjs`):
+
+1. Die Musterdaten müssen stets zur aktuellen App-Version (Schema/Features) und
+   zu Nicos beschriebener Trainingsstruktur passen. Bei Änderungen am Datenmodell
+   oder an der Trainingsbeschreibung werden die Musterdaten mit nachgezogen.
+2. Zwei Gym-Einheiten liegen mindestens 3 Tage auseinander.
+3. Alle 3–5 Tage steht ein kompletter Restday ohne Einheit (höchstens ein
+   lockerer Lauf oder Mobility ist erlaubt).

@@ -318,27 +318,37 @@ const planSektionen = (date) => plan({ date, title: 'Sektionstraining', category
 const planHome = (date) => plan({ date, title: 'Homeworkout', category: 'gym', trainingTypeId: ttGym.id, durationMin: 40, exercises: [we(exHomeworkout, { 'Inhalt': 'Stabi & Core' })] })
 const planLauf = (date) => plan({ date, title: 'Lauf', category: 'ausdauer', trainingTypeId: ttAusdauer.id, durationMin: 20, exercises: [we(exLauf, { 'Distanz': 3 })] })
 
-// --- Woche Mo 08.12. - So 14.12. ---  (Gym fortsetzen: A Stufe? zuletzt A1(60); B2(80) erledigt)
-gymA(2, '2026-12-09')              // Di: Gym A Stufe 2 (80%)
-gymB(3, '2026-12-12')             // Fr: Gym B Stufe 3 (90%)
-planTechnik('2026-12-08', 'Balance-Lines & Hook-Technik')   // Mo
-planPower('2026-12-09', 'Sidehop & Hinterrad-Gap, saubere Technik')  // Di (zusätzlich zu Gym)
-planTechnik('2026-12-10', 'Rausziehen & Front-to-back Switch')       // Mi
-planSektionen('2026-12-11')       // Do (0,5 -> diese Woche 1x)
-planPower('2026-12-13', 'Hop&Go, Pedal up to front – Höhe')          // Sa
-planHome('2026-12-10')            // Mi Homeworkout
-planLauf('2026-12-08'); planLauf('2026-12-14')
+// Regeln: Gym-Einheiten >= 3 Tage auseinander; alle 3-5 Tage ein kompletter
+// Restday (hoechstens lockerer Lauf). Vorherige Gym-Einheit: B2 (80%) am 07.12.
+//
+// --- Woche Mo 08.12. - So 14.12. ---
+// Mo08 Technik+Lauf | Di09 Power | Mi10 GymA2+Technik | Do11 REST
+// Fr12 Power | Sa13 GymB3+Sektionen | So14 REST
+planTechnik('2026-12-08', 'Balance-Lines & Hook-Technik')
+planLauf('2026-12-08')
+planPower('2026-12-09', 'Sidehop & Hinterrad-Gap, saubere Technik')
+gymA(2, '2026-12-10')             // Gym A Stufe 2 (80%) – 07->10 = 3 Tage
+planTechnik('2026-12-10', 'Rausziehen & Front-to-back Switch')
+planHome('2026-12-10')
+// Do 11.12. Restday (frei)
+planPower('2026-12-12', 'Hop&Go, Pedal up to front – Höhe')
+gymB(3, '2026-12-13')             // Gym B Stufe 3 (90%) – 10->13 = 3 Tage
+planSektionen('2026-12-13')       // 0,5 -> diese Woche 1x Sektionen
+// So 14.12. Restday (frei)
 
-// --- Woche Mo 15.12. - So 20.12. ---  (Phasenende 20.12.)
-gymA(3, '2026-12-16')             // Di: Gym A Stufe 3 (90%)
-gymB(4, '2026-12-19')             // Fr: Gym B Stufe 4 (100%)
+// --- Woche Mo 15.12. - So 20.12. --- (Phasenende 20.12.)
+// Mo15 Technik+Lauf | Di16 GymA3+Power | Mi17 Technik+Home | Do18 REST
+// Fr19 GymB4+Power | Sa20 Technik
 planTechnik('2026-12-15', 'Balance on rear wheel, schmale Hindernisse')
+planLauf('2026-12-15')
+gymA(3, '2026-12-16')             // Gym A Stufe 3 (90%) – 12->16 = 4 Tage
 planPower('2026-12-16', 'Sidehop Max-Annäherung @70-80%')
 planTechnik('2026-12-17', 'Technik-Lines, Präzision')
-planPower('2026-12-18', 'Hinterrad-Gap Weite, Treter')
-planTechnik('2026-12-20', 'Freie Technik-Challenge')
 planHome('2026-12-17')
-planLauf('2026-12-15')
+// Do 18.12. Restday (frei)
+gymB(4, '2026-12-19')             // Gym B Stufe 4 (100%) – 16->19 = 3 Tage
+planPower('2026-12-19', 'Hinterrad-Gap Weite, Treter')
+planTechnik('2026-12-20', 'Freie Technik-Challenge')
 
 // ======================= SERIALISIERUNG =======================
 const backup = {
