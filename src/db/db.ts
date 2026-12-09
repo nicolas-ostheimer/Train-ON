@@ -8,6 +8,7 @@ import type {
   Category,
   Phase,
   TrainingEvent,
+  WeekOverride,
 } from './types'
 import { DEFAULT_CATEGORIES } from './types'
 
@@ -30,6 +31,7 @@ export class TrialDB extends Dexie {
   categories!: Table<Category, string>
   phases!: Table<Phase, string>
   events!: Table<TrainingEvent, string>
+  weekOverrides!: Table<WeekOverride, string>
 
   constructor() {
     super('TrialTrainingPlanner')
@@ -81,6 +83,18 @@ export class TrialDB extends Dexie {
       categories: 'key, order',
       phases: 'id, start, end, status',
       events: 'id, date, type',
+    })
+    // V1.7 (Etappe 3): Wochen-Overrides fürs Wochensoll.
+    this.version(5).stores({
+      exercises: 'id, name, category, updatedAt',
+      templates: 'id, title, category, updatedAt',
+      scheduled: 'id, date, status, templateId',
+      logs: 'id, scheduledId, date',
+      trainingTypes: 'id, name, category',
+      categories: 'key, order',
+      phases: 'id, start, end, status',
+      events: 'id, date, type',
+      weekOverrides: 'id, phaseId, weekMonday',
     })
   }
 }

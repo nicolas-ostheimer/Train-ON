@@ -12,6 +12,7 @@ import type {
   Category,
   Phase,
   TrainingEvent,
+  WeekOverride,
 } from './types'
 import { UNCATEGORIZED_KEY } from './types'
 
@@ -604,4 +605,33 @@ export async function nextCompetition(fromISO: string): Promise<TrainingEvent | 
   return events
     .filter((e) => e.type === 'wettkampf' && (e.endDate ?? e.date) >= fromISO)
     .sort((a, b) => a.date.localeCompare(b.date))[0]
+}
+
+// ---------- Wochensoll-Overrides (Etappe 3) ----------
+
+export async function listWeekOverrides(): Promise<WeekOverride[]> {
+  return db.weekOverrides.toArray()
+}
+
+/** Setzt/aktualisiert das Soll einer einzelnen Woche (Override). */
+export async function setWeekOverride(
+  phaseId: string,
+  weekMonday: string,
+  weeklyTarget: Record<string, number>,
+): Promise<void> {
+  const id = `${phaseId}:${weekMonday}`
+  await db.weekOverrides.put({ id, phaseId, weekMonday, weeklyTarget })
+}
+
+/** Entfernt den Override einer Woche (zurück zum Phasensoll). */
+export async function clearWeekOverride(phaseId: string, weekMonday: string): Promise<void> {
+  await db.weekOverrides.delete(`${phaseId}:${weekMonday}`)
+}
+
+/** Setzt das Wochensoll einer Phase. */
+export async function setPhaseWeeklyTarget(
+  phaseId: string,
+  weeklyTarget: Record<string, number>,
+): Promise<void> {
+  await db.phases.update(phaseId, { weeklyTarget, updatedAt: now() })
 }

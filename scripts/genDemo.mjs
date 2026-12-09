@@ -266,8 +266,17 @@ done({ date: '2026-12-07', title: 'Gym B2', category: 'gym', trainingTypeId: ttG
 const ph = (name, start, end, color, focus, status, notes) => ({
   id: uid(), name, start, end, color, focus, status, notes, createdAt: stamp(), updatedAt: stamp(),
 })
+const comeback = ph('Comeback & Basis', '2026-11-09', '2026-12-20', '#5fd089', 'Basis & Grundkraft, Wiedereinstieg nach Verletzung', 'ausgearbeitet', 'Trial 5x/Wo (2,5 Technik, 2 Power, 0,5 Sektionen), Gym 2x (Grundkraft 8-6-4), 1x Homeworkout, ~2x Ausdauer.')
+// Wochensoll je Trainingsart (0,5 Sektionen = Trial Ausdauer alle 2 Wochen)
+comeback.weeklyTarget = {
+  [ttTechnik.id]: 2.5,
+  [ttPower.id]: 2,
+  [ttAusdauerTrial.id]: 0.5,
+  [ttGym.id]: 2,
+  [ttAusdauer.id]: 2,
+}
 const phases = [
-  ph('Comeback & Basis', '2026-11-09', '2026-12-20', '#5fd089', 'Basis & Grundkraft, Wiedereinstieg nach Verletzung', 'ausgearbeitet', 'Trial 5x/Wo (2,5 Technik, 2 Power, 0,5 Sektionen), Gym 2x (Grundkraft 8-6-4), 1x Homeworkout, ~2x Ausdauer.'),
+  comeback,
   ph('Power', '2026-12-21', '2027-01-31', '#ff7a1a', 'Max-/Explosivkraft, OL-Rekorde (Snatch/Clean), Power-Moves', 'skizze', 'Wird am Ende der Basis-Phase ausgeplant.'),
   ph('Ausdauer', '2027-02-01', '2027-02-14', '#6fb3ff', 'Sektionsausdauer, Leistungskonstanz; Gym minimiert, mehr Stabi', 'skizze', 'Kurze Akzentphase (2 Wochen).'),
   ph('Wettkampfvorbereitung', '2027-02-15', '2027-03-21', '#c792ea', 'Peaking: kurze intensive Gym-Sessions, Plyo, evtl. Kontrast', 'skizze', 'Peaking bis zum ersten Wettkampf.'),
@@ -353,7 +362,7 @@ planTechnik('2026-12-20', 'Freie Technik-Challenge')
 // ======================= SERIALISIERUNG =======================
 const backup = {
   app: 'trial-training-planner',
-  version: 4,
+  version: 5,
   exportedAt: '2026-12-07T20:00:00.000Z',
   exercises,
   templates: [],
@@ -363,6 +372,7 @@ const backup = {
   categories,
   phases,
   events,
+  weekOverrides: [],
 }
 
 const min = JSON.stringify(backup)

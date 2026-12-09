@@ -8,10 +8,11 @@ import type {
   Category,
   Phase,
   TrainingEvent,
+  WeekOverride,
 } from './types'
 import { DEFAULT_CATEGORIES } from './types'
 
-const EXPORT_VERSION = 4
+const EXPORT_VERSION = 5
 
 export interface BackupData {
   app: 'trial-training-planner'
@@ -29,11 +30,13 @@ export interface BackupData {
   phases?: Phase[]
   /** Seit V1.6 (version 4). Bei älteren Backups fehlend -> leeres Array. */
   events?: TrainingEvent[]
+  /** Seit V1.7 (version 5). Bei älteren Backups fehlend -> leeres Array. */
+  weekOverrides?: WeekOverride[]
 }
 
 /** Sammelt alle Daten und erzeugt ein Backup-Objekt. */
 export async function buildBackup(): Promise<BackupData> {
-  const [exercises, templates, scheduled, logs, trainingTypes, categories, phases, events] =
+  const [exercises, templates, scheduled, logs, trainingTypes, categories, phases, events, weekOverrides] =
     await Promise.all([
       db.exercises.toArray(),
       db.templates.toArray(),
@@ -43,6 +46,7 @@ export async function buildBackup(): Promise<BackupData> {
       db.categories.toArray(),
       db.phases.toArray(),
       db.events.toArray(),
+      db.weekOverrides.toArray(),
     ])
   return {
     app: 'trial-training-planner',
@@ -56,6 +60,7 @@ export async function buildBackup(): Promise<BackupData> {
     categories,
     phases,
     events,
+    weekOverrides,
   }
 }
 
@@ -142,7 +147,7 @@ export async function importBackup(
   data: BackupData,
   mode: 'replace' | 'merge',
 ): Promise<void> {
-  await db.transaction('rw', [db.exercises, db.templates, db.scheduled, db.logs, db.trainingTypes, db.categories, db.phases, db.events], async () => {
+  await db.transaction('rw', [db.exercises, db.templates, db.scheduled, db.logs, db.trainingTypes, db.categories, db.phases, db.events, db.weekOverrides], async () => {
     if (mode === 'replace') {
       await Promise.all([
         db.exercises.clear(),
@@ -153,6 +158,7 @@ export async function importBackup(
         db.categories.clear(),
         db.phases.clear(),
         db.events.clear(),
+        db.weekOverrides.clear(),
       ])
     }
     await db.exercises.bulkPut(data.exercises)
@@ -165,6 +171,9 @@ export async function importBackup(
     }
     if (Array.isArray(data.events)) {
       await db.events.bulkPut(data.events)
+    }
+    if (Array.isArray(data.weekOverrides)) {
+      await db.weekOverrides.bulkPut(data.weekOverrides)
     }
     // Trainingsarten sind optional (ältere Backups haben das Feld nicht).
     if (Array.isArray(data.trainingTypes)) {

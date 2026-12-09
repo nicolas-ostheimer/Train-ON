@@ -24,11 +24,11 @@ Jede Etappe endet mit: tsc + vite build clean, commit, push.
 
 ## Etappe 3 — Wochensoll/Ist (V1.7)
 
-- [ ] 3.1 Typ WeekOverride; Dexie Version 5 (weekOverrides) + backup
-- [ ] 3.2 weeklyTarget-Editor je Phase (je Trainingsart) + optionaler Wochen-Override
-- [ ] 3.3 lib/weekTarget.ts (effectiveTarget, istCount, Bruch-Fensterlogik)
-- [ ] 3.4 Soll/Ist-Anzeige im Wochenplan (z. B. "Trial Technik 2/2,5" + Klartext)
-- [ ] 3.5 Build, commit, push
+- [x] 3.1 Typ WeekOverride; Dexie Version 5 (weekOverrides) + backup
+- [x] 3.2 weeklyTarget-Editor je Phase (je Trainingsart) + optionaler Wochen-Override
+- [x] 3.3 lib/weekTarget.ts (effectiveTarget, istCount, Bruch-Fensterlogik)
+- [x] 3.4 Soll/Ist-Anzeige im Wochenplan (z. B. "Trial Technik 2/2,5" + Klartext)
+- [x] 3.5 Build, commit, push
 
 ## Etappe 4 — Gym-Progression + Serien (V1.8)
 

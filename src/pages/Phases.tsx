@@ -36,6 +36,7 @@ type PhaseDraft = {
   focus: string
   status: 'skizze' | 'ausgearbeitet'
   notes: string
+  weeklyTarget: Record<string, string> // als Strings fürs Formular (leer = 0)
 }
 
 type EventDraft = {
@@ -55,6 +56,7 @@ const emptyPhase = (): PhaseDraft => ({
   focus: '',
   status: 'skizze',
   notes: '',
+  weeklyTarget: {},
 })
 
 const emptyEvent = (): EventDraft => ({
@@ -71,6 +73,7 @@ export default function Phases() {
 
   const phases = useLiveQuery(() => db.phases.orderBy('start').toArray(), [])
   const events = useLiveQuery(() => db.events.orderBy('date').toArray(), [])
+  const trainingTypes = useLiveQuery(() => db.trainingTypes.orderBy('name').toArray(), [])
 
   const [phaseDraft, setPhaseDraft] = useState<PhaseDraft | null>(null)
   const [eventDraft, setEventDraft] = useState<EventDraft | null>(null)
@@ -82,6 +85,11 @@ export default function Phases() {
     const name = phaseDraft.name.trim()
     if (!name) { toast.show('Bitte einen Namen eingeben.', 'error'); return }
     if (phaseDraft.end < phaseDraft.start) { toast.show('Ende liegt vor dem Start.', 'error'); return }
+    const weeklyTarget: Record<string, number> = {}
+    for (const [k, v] of Object.entries(phaseDraft.weeklyTarget)) {
+      const n = Number(String(v).replace(',', '.'))
+      if (v !== '' && !Number.isNaN(n) && n > 0) weeklyTarget[k] = n
+    }
     const payload = {
       name,
       start: phaseDraft.start,
@@ -90,6 +98,7 @@ export default function Phases() {
       focus: phaseDraft.focus.trim() || undefined,
       status: phaseDraft.status,
       notes: phaseDraft.notes.trim() || undefined,
+      weeklyTarget,
     }
     if (phaseDraft.id) {
       await updatePhase(phaseDraft.id, payload)
@@ -238,7 +247,7 @@ export default function Phases() {
                   <button className="btn-icon text-text-muted hover:bg-surface-2" onClick={() => { setShiftItem(p); setShiftTarget(p.start) }} aria-label="Verschieben">
                     <IconMove width={18} height={18} />
                   </button>
-                  <button className="btn-icon text-text-secondary hover:bg-surface-2" onClick={() => setPhaseDraft({ id: p.id, name: p.name, start: p.start, end: p.end, color: p.color ?? PHASE_COLORS[0], focus: p.focus ?? '', status: p.status, notes: p.notes ?? '' })} aria-label="Bearbeiten">
+                  <button className="btn-icon text-text-secondary hover:bg-surface-2" onClick={() => setPhaseDraft({ id: p.id, name: p.name, start: p.start, end: p.end, color: p.color ?? PHASE_COLORS[0], focus: p.focus ?? '', status: p.status, notes: p.notes ?? '', weeklyTarget: Object.fromEntries(Object.entries(p.weeklyTarget ?? {}).map(([k, v]) => [k, String(v).replace('.', ',')])) })} aria-label="Bearbeiten">
                     <IconEdit width={18} height={18} />
                   </button>
                   <button className="btn-icon text-danger hover:bg-surface-2" onClick={() => removePhase(p)} aria-label="Löschen">
@@ -337,6 +346,27 @@ export default function Phases() {
                 <option value="skizze">Skizze</option>
                 <option value="ausgearbeitet">ausgearbeitet</option>
               </select>
+            </div>
+            <div className="field">
+              <label>Wochensoll je Trainingsart</label>
+              <p className="text-xs text-text-muted mb-2">Leer = kein Soll. Bruch = „X-mal in N Wochen" (z.B. 0,5 = alle 2 Wo.).</p>
+              <div className="flex flex-col gap-2">
+                {(trainingTypes ?? []).map((t) => (
+                  <div key={t.id} className="flex items-center gap-2">
+                    <span className="grow text-sm">{t.name}</span>
+                    <input
+                      className="w-24 text-right"
+                      inputMode="decimal"
+                      placeholder="–"
+                      value={phaseDraft.weeklyTarget[t.id] ?? ''}
+                      onChange={(e) => setPhaseDraft({ ...phaseDraft, weeklyTarget: { ...phaseDraft.weeklyTarget, [t.id]: e.target.value } })}
+                    />
+                  </div>
+                ))}
+                {(trainingTypes ?? []).length === 0 && (
+                  <p className="text-sm text-text-muted">Keine Trainingsarten vorhanden.</p>
+                )}
+              </div>
             </div>
             <div className="field">
               <label>Notizen (optional)</label>

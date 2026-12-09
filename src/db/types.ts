@@ -273,3 +273,17 @@ export interface TrainingEvent {
   createdAt: number
   updatedAt: number
 }
+
+// ---------- Wochensoll-Override (Etappe 3) ----------
+
+/**
+ * Optionaler Wochen-Override des Phasensolls. Gilt für die Woche ab `weekMonday`
+ * (ISO-Montag). Ersetzt für diese eine Woche das `weeklyTarget` der Phase.
+ * id = `${phaseId}:${weekMonday}` für Idempotenz.
+ */
+export interface WeekOverride {
+  id: ID
+  phaseId: ID
+  weekMonday: string // ISO-Datum des Montags
+  weeklyTarget: Record<ID, number>
+}

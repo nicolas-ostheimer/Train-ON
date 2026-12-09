@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import type { ScheduledWorkout } from '../db/types'
 import { deleteScheduled, moveScheduled } from '../db/api'
 import { phaseForDate, phaseWeekIndex, phaseTotalWeeks } from '../lib/phases'
+import { effectiveTarget, targetProgress, weekMondayISO } from '../lib/weekTarget'
 import { PageHeader } from '../components/PageHeader'
 import { CategoryBadge } from '../components/CategoryBadge'
 import { SchedulePicker } from '../components/SchedulePicker'
@@ -52,12 +53,31 @@ export default function WeekPlan() {
   )
 
   const phases = useLiveQuery(() => db.phases.toArray(), [])
+  const trainingTypes = useLiveQuery(() => db.trainingTypes.orderBy('name').toArray(), [])
+  const weekOverrides = useLiveQuery(() => db.weekOverrides.toArray(), [])
+  // Alle erledigten Einheiten (für Fenster-Zählung über Wochengrenzen hinweg).
+  const allScheduled = useLiveQuery(() => db.scheduled.toArray(), [])
 
   // Phase, die den Großteil der Woche abdeckt (Mitte der Woche als Referenz).
   const weekPhase = useMemo(() => {
     const midISO = toISODate(days[3])
     return phaseForDate(phases ?? [], midISO)
   }, [phases, days])
+
+  // Soll/Ist je Trainingsart für die angezeigte Woche.
+  const progress = useMemo(() => {
+    if (!weekPhase) return []
+    const mon = weekMondayISO(toISODate(days[0]))
+    const tgt = effectiveTarget(weekPhase, mon, weekOverrides ?? [])
+    const tts = trainingTypes ?? []
+    return Object.entries(tgt)
+      .filter(([, v]) => v > 0)
+      .map(([ttId, v]) => {
+        const name = tts.find((t) => t.id === ttId)?.name ?? 'Trainingsart'
+        const p = targetProgress(allScheduled ?? [], mon, ttId, v)
+        return { name, ...p }
+      })
+  }, [weekPhase, days, weekOverrides, trainingTypes, allScheduled])
 
   const byDate = useMemo(() => {
     const map: Record<string, ScheduledWorkout[]> = {}
@@ -129,6 +149,22 @@ export default function WeekPlan() {
           <span className="text-sm text-text-muted ml-auto shrink-0">
             Woche {phaseWeekIndex(weekPhase, toISODate(days[3]))} von {phaseTotalWeeks(weekPhase)}
           </span>
+        </div>
+      )}
+
+      {progress.length > 0 && (
+        <div className="card mb-3">
+          <h2 className="font-bold mb-2 text-sm">Wochensoll</h2>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+            {progress.map((p) => (
+              <div key={p.trainingTypeId} className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate">{p.name}</span>
+                <span className={`font-semibold shrink-0 ${p.fulfilled ? 'text-success' : 'text-text-secondary'}`}>
+                  {p.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
