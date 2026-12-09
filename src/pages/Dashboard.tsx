@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import { CategoryBadge } from '../components/CategoryBadge'
 import { Modal } from '../components/Modal'
 import { SchedulePicker } from '../components/SchedulePicker'
+import { QuickLog } from '../components/QuickLog'
 import { IconPlus, IconCalendar, IconCheck, IconSettings, IconDumbbell, IconHistory } from '../components/icons'
 import { todayISO, formatLongDate } from '../lib/date'
 
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const today = todayISO()
   const [chooseOpen, setChooseOpen] = useState(false)
   const [schedulerOpen, setSchedulerOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
 
   const todaysWorkouts = useLiveQuery(
     () => db.scheduled.where('date').equals(today).toArray(),
@@ -52,9 +54,12 @@ export default function Dashboard() {
       </header>
 
       {/* Zentraler Schnellzugriff (Feature 3) */}
-      <div className="mb-6">
+      <div className="mb-6 flex flex-col gap-2">
         <button className="btn-primary w-full py-4 text-lg" onClick={() => setChooseOpen(true)}>
           <IconPlus width={22} height={22} /> Training hinzufügen
+        </button>
+        <button className="btn-secondary w-full" onClick={() => setQuickOpen(true)}>
+          <IconCheck width={18} height={18} /> Schnell erfassen
         </button>
       </div>
 
@@ -139,6 +144,9 @@ export default function Dashboard() {
           onScheduled={() => setSchedulerOpen(false)}
         />
       )}
+
+      {/* Schnell-Erfassung (Etappe 1) */}
+      <QuickLog open={quickOpen} onClose={() => setQuickOpen(false)} />
     </div>
   )
 }

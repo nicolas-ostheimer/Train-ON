@@ -416,3 +416,84 @@ export async function listLogs(): Promise<WorkoutLog[]> {
   const logs = await db.logs.toArray()
   return logs.sort((a, b) => b.completedAt - a.completedAt)
 }
+
+// ---------- Schnell-Tracking (Etappe 1) ----------
+
+export interface QuickLogInput {
+  trainingTypeId?: string
+  /** ISO "YYYY-MM-DD"; Standard heute, wird vom Aufrufer gesetzt. */
+  date: string
+  durationMin?: number
+  distanceKm?: number
+  note?: string
+  /** Optionaler expliziter Titel; sonst aus Trainingsart/Kategorie abgeleitet. */
+  title?: string
+}
+
+/**
+ * Erfasst in einem Schritt ein bereits absolviertes Training ("Schnell erfassen").
+ * Legt eine erledigte ScheduledWorkout + ein passendes WorkoutLog an, ohne
+ * Vorlage und ohne separaten Abschließen-Dialog. Dauer/Distanz/Notiz sind
+ * optional; die Kategorie wird aus der Trainingsart abgeleitet (sonst 'sonstiges').
+ */
+export async function quickLog(input: QuickLogInput): Promise<ScheduledWorkout> {
+  const tt = input.trainingTypeId ? await db.trainingTypes.get(input.trainingTypeId) : undefined
+  const category: CategoryKey = tt?.category ?? UNCATEGORIZED_KEY
+  const title = (input.title?.trim() || tt?.name || 'Training').trim()
+
+  // Dauer/Distanz als einfache, flache ParameterValues festhalten, damit sie
+  // in Historie/Detailansicht wie andere Werte erscheinen.
+  const values: ParameterValue[] = []
+  if (typeof input.durationMin === 'number' && !Number.isNaN(input.durationMin)) {
+    values.push({ paramId: 'dauer', name: 'Dauer', type: 'number', unit: 'min', value: String(input.durationMin) })
+  }
+  if (typeof input.distanceKm === 'number' && !Number.isNaN(input.distanceKm)) {
+    values.push({ paramId: 'distanz', name: 'Distanz', type: 'number', unit: 'km', value: String(input.distanceKm) })
+  }
+
+  const exercises: WorkoutExercise[] =
+    values.length > 0
+      ? [{ id: newId(), exerciseId: '', name: title, category, values, setCount: 1, perSetParamIds: [], sets: [] }]
+      : []
+
+  const sw: ScheduledWorkout = {
+    id: newId(),
+    title,
+    category,
+    trainingTypeId: input.trainingTypeId,
+    notes: input.note?.trim() || undefined,
+    exercises,
+    date: input.date,
+    durationMin:
+      typeof input.durationMin === 'number' && !Number.isNaN(input.durationMin) ? input.durationMin : undefined,
+    status: 'erledigt',
+    createdAt: now(),
+    updatedAt: now(),
+  } as ScheduledWorkout
+
+  const log: WorkoutLog = {
+    id: newId(),
+    scheduledId: sw.id,
+    title,
+    category,
+    trainingTypeId: input.trainingTypeId,
+    date: input.date,
+    completedAt: now(),
+    outcome: 'erledigt',
+    note: input.note?.trim() || undefined,
+    exercises: exercises.map((e) => ({
+      name: e.name,
+      planned: deepClone(e.values),
+      actual: deepClone(e.values),
+      plannedExercise: deepClone(e),
+      actualExercise: deepClone(e),
+    })),
+  }
+  sw.logId = log.id
+
+  await db.transaction('rw', db.scheduled, db.logs, async () => {
+    await db.scheduled.add(sw)
+    await db.logs.add(log)
+  })
+  return sw
+}

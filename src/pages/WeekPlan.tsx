@@ -7,6 +7,7 @@ import { deleteScheduled, moveScheduled } from '../db/api'
 import { PageHeader } from '../components/PageHeader'
 import { CategoryBadge } from '../components/CategoryBadge'
 import { SchedulePicker } from '../components/SchedulePicker'
+import { QuickLog } from '../components/QuickLog'
 import { Modal } from '../components/Modal'
 import { useToast } from '../components/Toast'
 import { useConfirm } from '../components/Confirm'
@@ -38,6 +39,7 @@ export default function WeekPlan() {
   const [pickerDate, setPickerDate] = useState<string | null>(null)
   const [moveItem, setMoveItem] = useState<ScheduledWorkout | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
+  const [quickOpen, setQuickOpen] = useState(false)
 
   const days = useMemo(() => weekDays(monday), [monday])
   const weekStart = toISODate(days[0])
@@ -106,6 +108,12 @@ export default function WeekPlan() {
         </div>
         <button className="btn-icon bg-surface border border-border text-text-secondary" onClick={() => setMonday((m) => addWeeks(m, 1))} aria-label="Nächste Woche">
           <IconChevronRight />
+        </button>
+      </div>
+
+      <div className="mb-4">
+        <button className="btn-secondary w-full" onClick={() => setQuickOpen(true)}>
+          <IconCheck width={18} height={18} /> Schnell erfassen
         </button>
       </div>
 
@@ -189,6 +197,8 @@ export default function WeekPlan() {
       {pickerDate && (
         <SchedulePicker open={!!pickerDate} date={pickerDate} onClose={() => setPickerDate(null)} />
       )}
+
+      <QuickLog open={quickOpen} onClose={() => setQuickOpen(false)} />
 
       <Modal
         open={!!moveItem}
