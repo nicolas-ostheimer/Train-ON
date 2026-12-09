@@ -167,6 +167,13 @@ export default function Settings() {
             <span>Trainingsarten verwalten</span>
             <IconChevronRight width={18} height={18} />
           </button>
+          <button
+            className="btn-secondary w-full justify-between"
+            onClick={() => nav('/programme')}
+          >
+            <span>Progressionsschemata (Gym)</span>
+            <IconChevronRight width={18} height={18} />
+          </button>
         </div>
       </div>
 

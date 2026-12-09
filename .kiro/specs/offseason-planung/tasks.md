@@ -32,16 +32,16 @@ Jede Etappe endet mit: tsc + vite build clean, commit, push.
 
 ## Etappe 4 — Gym-Progression + Serien (V1.8)
 
-- [ ] 4.1 Typen Program/ProgramStage + WorkoutExercise.targetValue/applyIntensity
-- [ ] 4.2 Dexie Version 5/6: programs; backup erweitern
-- [ ] 4.3 api: CRUD programs
-- [ ] 4.4 Programm-Editor (Stufen A1..An, Modus Prozent|RIR, Default RIR)
-- [ ] 4.5 Gym-Vorlage: Zielwert + "Intensität anwenden" je Übung
-- [ ] 4.6 lib/progression.ts (computeWeight, keine Rundung, OL-Ausnahme)
-- [ ] 4.7 Einplanen mit Schema+Stufe (Titel "Gym A · Stufe 2/4", Stufe an Einheit)
-- [ ] 4.8 "Serie einplanen" (Vorlagen, Schema, Startdatum, Wochentage)
-- [ ] 4.9 "Offene Einheiten neu berechnen" (nur status==='offen')
-- [ ] 4.10 Build, commit, push
+- [x] 4.1 Typen Program/ProgramStage + WorkoutExercise.targetValue/applyIntensity
+- [x] 4.2 Dexie Version 6: programs; backup erweitern
+- [x] 4.3 api: CRUD programs
+- [x] 4.4 Programm-Editor (Stufen A1..An, Modus Prozent|RIR, Default RIR)
+- [x] 4.5 Gym-Vorlage: Zielwert + "Intensität anwenden" je Übung
+- [x] 4.6 lib/progression.ts (computeWeight, keine Rundung, OL-Ausnahme)
+- [x] 4.7 Einplanen mit Schema+Stufe (Titel "Gym A · Stufe 2/4", Stufe an Einheit)
+- [x] 4.8 "Serie einplanen" (Vorlage, Schema, Startdatum, Abstand)
+- [x] 4.9 "Offene Einheiten neu berechnen" (nur status==='offen')
+- [x] 4.10 Build, commit, push
 
 ## Etappe 5 — Ziele + Messungen (V1.9)
 

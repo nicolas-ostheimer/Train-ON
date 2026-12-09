@@ -5,13 +5,14 @@ import { SetEditor } from '../components/SetEditor'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { TrainingTypeSelect } from '../components/TrainingTypeSelect'
 import { SchedulePicker } from '../components/SchedulePicker'
+import { SeriesPicker } from '../components/SeriesPicker'
 import {
   type CategoryKey,
   type WorkoutExercise,
   type WorkoutSection,
   type WorkoutTemplate,
 } from '../db/types'
-import { createTemplate, getTemplate, updateTemplate, exerciseToWorkoutExercise } from '../db/api'
+import { createTemplate, getTemplate, updateTemplate, exerciseToWorkoutExercise, recalcOpenForTemplate } from '../db/api'
 import { useCategories } from '../lib/categories'
 import { newId } from '../db/util'
 import { useToast } from '../components/Toast'
@@ -54,6 +55,7 @@ export default function TemplateEditor() {
   const [saving, setSaving] = useState(false)
   // Nach dem Speichern eines NEUEN Trainings: direkt für heute einplanen (Feature 3).
   const [savedForSchedule, setSavedForSchedule] = useState<WorkoutTemplate | null>(null)
+  const [seriesTemplate, setSeriesTemplate] = useState<WorkoutTemplate | null>(null)
   const wantSchedule = searchParams.get('planen') === '1'
 
   useEffect(() => {
@@ -165,6 +167,20 @@ export default function TemplateEditor() {
     }
   }
 
+  // Serie einplanen: zuerst speichern, dann mit aktueller Vorlage den Dialog öffnen.
+  const onSeriesClick = async () => {
+    const result = await save()
+    if (result) setSeriesTemplate(result)
+  }
+
+  // Offene (noch nicht erledigte) Serien-Einheiten mit aktuellen Zielwerten neu berechnen.
+  const onRecalcClick = async () => {
+    const result = await save()
+    if (!result) return
+    const n = await recalcOpenForTemplate(result.id)
+    toast.show(n > 0 ? `${n} offene Einheiten neu berechnet.` : 'Keine offenen Serien-Einheiten gefunden.', n > 0 ? 'success' : 'info')
+  }
+
   const onSaveClick = async () => {
     const result = await save()
     if (!result) return
@@ -205,6 +221,38 @@ export default function TemplateEditor() {
       </div>
 
       <SetEditor we={we} onChange={(next) => setWorkoutExercise(we.id, next)} />
+
+      {/* Progression (Etappe 4): Zielgewicht + Intensität anwenden – nur für Gym sinnvoll */}
+      {category === 'gym' && (
+        <div className="mt-3 bg-surface rounded-lg p-2 border border-border/60">
+          <div className="flex items-center gap-2 flex-wrap">
+            <label className="text-xs text-text-muted">Zielgewicht (100 %)</label>
+            <input
+              className="w-24 py-1.5 text-right"
+              inputMode="decimal"
+              placeholder="z.B. 110"
+              value={we.targetValue != null ? String(we.targetValue) : ''}
+              onChange={(e) => {
+                const v = e.target.value.replace(',', '.')
+                const n = v === '' ? undefined : Number(v)
+                setWorkoutExercise(we.id, { ...we, targetValue: Number.isNaN(n as number) ? undefined : n })
+              }}
+            />
+            <span className="text-xs text-text-muted">kg</span>
+            <label className="flex items-center gap-1.5 text-xs text-text-secondary ml-auto">
+              <input
+                type="checkbox"
+                checked={we.applyIntensity !== false}
+                onChange={(e) => setWorkoutExercise(we.id, { ...we, applyIntensity: e.target.checked })}
+              />
+              Intensität anwenden
+            </label>
+          </div>
+          <p className="text-[11px] text-text-muted mt-1">
+            Für Serien-Einplanung. Olympic Lifts: „Intensität anwenden" aus.
+          </p>
+        </div>
+      )}
 
       {/* Abschnitt-Zuordnung, nur wenn Abschnitte existieren */}
       {sections.length > 0 && (
@@ -365,6 +413,17 @@ export default function TemplateEditor() {
           <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
 
+        {isEdit && category === 'gym' && (
+          <div className="flex flex-col gap-2">
+            <button className="btn-secondary w-full" onClick={onSeriesClick} disabled={saving}>
+              Als Serie einplanen
+            </button>
+            <button className="btn-secondary w-full" onClick={onRecalcClick} disabled={saving}>
+              Offene Einheiten neu berechnen
+            </button>
+          </div>
+        )}
+
         <button className="btn-primary w-full" onClick={onSaveClick} disabled={saving}>
           {saving ? 'Speichert…' : 'Speichern'}
         </button>
@@ -380,6 +439,16 @@ export default function TemplateEditor() {
           ])
         }
       />
+
+      {/* Serie einplanen (Etappe 4) */}
+      {seriesTemplate && (
+        <SeriesPicker
+          open={!!seriesTemplate}
+          template={seriesTemplate}
+          onClose={() => setSeriesTemplate(null)}
+          onScheduled={() => { setSeriesTemplate(null); nav('/woche') }}
+        />
+      )}
 
       {/* Nach Speichern eines neuen Trainings: direkt für heute einplanen (Feature 3) */}
       {savedForSchedule && (

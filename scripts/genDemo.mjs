@@ -359,13 +359,63 @@ gymB(4, '2026-12-19')             // Gym B Stufe 4 (100%) – 16->19 = 3 Tage
 planPower('2026-12-19', 'Hinterrad-Gap Weite, Treter')
 planTechnik('2026-12-20', 'Freie Technik-Challenge')
 
+// ======================= PROGRAMM & GYM-VORLAGEN (Etappe 4) =======================
+const program = {
+  id: uid(),
+  name: 'Basis 4 Stufen',
+  stages: [
+    { id: uid(), label: 'A1', mode: 'prozent', value: 60, reps: '8-6-4' },
+    { id: uid(), label: 'A2', mode: 'prozent', value: 80, reps: '8-6-4' },
+    { id: uid(), label: 'A3', mode: 'prozent', value: 90, reps: '8-6-4' },
+    { id: uid(), label: 'A4', mode: 'prozent', value: 100, reps: '8-6-4' },
+  ],
+  createdAt: stamp(),
+  updatedAt: stamp(),
+}
+const programs = [program]
+
+// Gym-Übung für eine Vorlage: generische Übung + Zielgewicht + applyIntensity.
+function tplEx(def, uebung, target, applyIntensity) {
+  const w = we(def, { 'Übung': uebung }, { setCount: 3 })
+  w.targetValue = target
+  w.applyIntensity = applyIntensity
+  return w
+}
+const tpl = (title, exs) => ({
+  id: uid(), title, category: 'gym', trainingTypeId: ttGym.id,
+  exercises: exs, createdAt: stamp(), updatedAt: stamp(),
+})
+
+const templates = [
+  tpl('Gym A', [
+    we(exWarmup, {}),
+    tplEx(exWeightlifting, 'Clean', 80, false),   // Olympic Lift: Intensität aus
+    tplEx(exKraft, 'Squat', 110, true),
+    tplEx(exKraft, 'RDL', 100, true),
+    tplEx(exKraft, 'Bench Press', 80, true),
+    tplEx(exKraft, 'Pull-up', 18, true),
+    we(exStabi, { 'Beschreibung': 'Stabi-Zirkel' }),
+    we(exCore, { 'Beschreibung': 'Core-Zirkel' }),
+  ]),
+  tpl('Gym B', [
+    we(exWarmup, {}),
+    tplEx(exWeightlifting, 'Snatch', 60, false),
+    tplEx(exKraft, 'Bulgarian Split Squat', 60, true),
+    tplEx(exKraft, 'Hip Thruster', 110, true),
+    tplEx(exKraft, 'Shoulder Press', 55, true),
+    tplEx(exKraft, 'Row', 60, true),
+    we(exStabi, { 'Beschreibung': 'Stabi-Zirkel' }),
+    we(exCore, { 'Beschreibung': 'Core-Zirkel' }),
+  ]),
+]
+
 // ======================= SERIALISIERUNG =======================
 const backup = {
   app: 'trial-training-planner',
-  version: 5,
+  version: 6,
   exportedAt: '2026-12-07T20:00:00.000Z',
   exercises,
-  templates: [],
+  templates,
   scheduled,
   logs,
   trainingTypes,
@@ -373,6 +423,7 @@ const backup = {
   phases,
   events,
   weekOverrides: [],
+  programs,
 }
 
 const min = JSON.stringify(backup)

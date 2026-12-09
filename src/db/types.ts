@@ -159,6 +159,17 @@ export interface WorkoutExercise {
   sets?: ExerciseSet[]
   /** Zuordnung zu einem Abschnitt (Feature 4), optional. */
   sectionId?: ID
+  /**
+   * Zielgewicht (100-%-Wert) für die Gym-Progression (Etappe 4), optional.
+   * Dient als Basis für die Prozent-Berechnung beim Einplanen einer Serie.
+   */
+  targetValue?: number
+  /**
+   * Ob die Schema-Intensität auf diese Übung angewendet wird (Etappe 4).
+   * Bei Olympic Lifts i.d.R. false (Technik-/Geschwindigkeitsarbeit).
+   * Fehlend -> wie true behandelt, sofern ein targetValue gesetzt ist.
+   */
+  applyIntensity?: boolean
 }
 
 /** Trainingseinheit-Vorlage (wiederverwendbar, beliebig oft planbar). */
@@ -199,6 +210,10 @@ export interface ScheduledWorkout {
   durationMin?: number // optionale Dauer in Minuten
   status: 'offen' | 'erledigt' | 'nicht_absolviert'
   logId?: ID // verknüpftes Protokoll, falls abgeschlossen
+  /** Herkunft aus einer Progressions-Serie (Etappe 4), optional. */
+  programId?: ID
+  stageId?: ID
+  stageLabel?: string
   createdAt: number
   updatedAt: number
 }
@@ -286,4 +301,28 @@ export interface WeekOverride {
   phaseId: ID
   weekMonday: string // ISO-Datum des Montags
   weeklyTarget: Record<ID, number>
+}
+
+// ---------- Gym-Progression (Etappe 4) ----------
+
+/** Steuerungsmodus einer Progressionsstufe. */
+export type IntensityMode = 'prozent' | 'rir'
+
+/** Eine Stufe eines Progressionsschemas (z.B. A1 = 60 %). */
+export interface ProgramStage {
+  id: ID
+  label: string // "A1", "A2", ...
+  mode: IntensityMode
+  value: number // Prozent (60) oder RIR (3)
+  setCount?: number // optional abweichende Satzzahl
+  reps?: string // optional abweichendes Wdh.-Schema, z.B. "8-6-4"
+}
+
+/** Progressionsschema (geordnete Stufenliste). */
+export interface Program {
+  id: ID
+  name: string
+  stages: ProgramStage[]
+  createdAt: number
+  updatedAt: number
 }

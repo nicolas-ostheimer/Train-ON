@@ -13,8 +13,11 @@ import type {
   Phase,
   TrainingEvent,
   WeekOverride,
+  Program,
+  ProgramStage,
 } from './types'
 import { UNCATEGORIZED_KEY } from './types'
+import { applyStageToExercise } from '../lib/progression'
 
 // ---------- Übungen ----------
 
@@ -634,4 +637,137 @@ export async function setPhaseWeeklyTarget(
   weeklyTarget: Record<string, number>,
 ): Promise<void> {
   await db.phases.update(phaseId, { weeklyTarget, updatedAt: now() })
+}
+
+// ---------- Gym-Progressionsschemata (Etappe 4) ----------
+
+export async function listPrograms(): Promise<Program[]> {
+  const ps = await db.programs.toArray()
+  return ps.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export function getProgram(id: string) {
+  return db.programs.get(id)
+}
+
+export async function createProgram(
+  data: Omit<Program, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Program> {
+  const p: Program = { ...data, id: newId(), createdAt: now(), updatedAt: now() }
+  await db.programs.add(p)
+  return p
+}
+
+export async function updateProgram(
+  id: string,
+  patch: Partial<Omit<Program, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await db.programs.update(id, { ...patch, updatedAt: now() })
+}
+
+export async function deleteProgram(id: string): Promise<void> {
+  await db.programs.delete(id)
+}
+
+/** Plant eine Vorlage für EINE Stufe ein (mit berechneten Gewichten). */
+export async function scheduleTemplateWithStage(
+  template: WorkoutTemplate,
+  program: Program,
+  stage: ProgramStage,
+  date: string,
+  opts?: { time?: string; durationMin?: number },
+): Promise<ScheduledWorkout> {
+  const total = program.stages.length
+  const idx = program.stages.findIndex((s) => s.id === stage.id) + 1
+  const exercises = deepClone(template.exercises).map((e) => {
+    const withId = { ...e, id: newId() }
+    // Nur Gym-Übungen mit Zielwert/Intensität erhalten die Stufe appliziert.
+    return applyStageToExercise(withId, stage)
+  })
+  const sw: ScheduledWorkout = {
+    id: newId(),
+    templateId: template.id,
+    title: `${template.title} · Stufe ${idx}/${total}`,
+    category: template.category,
+    trainingTypeId: template.trainingTypeId,
+    description: template.description,
+    notes: template.notes,
+    sections: template.sections ? deepClone(template.sections) : undefined,
+    exercises,
+    date,
+    time: opts?.time,
+    durationMin: opts?.durationMin,
+    status: 'offen',
+    programId: program.id,
+    stageId: stage.id,
+    stageLabel: stage.label,
+    createdAt: now(),
+    updatedAt: now(),
+  } as ScheduledWorkout
+  await db.scheduled.add(sw)
+  return sw
+}
+
+/**
+ * Plant eine ganze Serie: je Stufe eine Einheit, beginnend bei startDate,
+ * mit `everyDays` Tagen Abstand (Standard 3). Gibt die angelegten Einheiten zurück.
+ */
+export async function scheduleSeries(
+  template: WorkoutTemplate,
+  program: Program,
+  startDate: string,
+  everyDays = 3,
+): Promise<ScheduledWorkout[]> {
+  const result: ScheduledWorkout[] = []
+  const [y, m, d] = startDate.split('-').map(Number)
+  let cursor = new Date(y, m - 1, d)
+  for (const stage of program.stages) {
+    const yy = cursor.getFullYear()
+    const mm = String(cursor.getMonth() + 1).padStart(2, '0')
+    const dd = String(cursor.getDate()).padStart(2, '0')
+    // eslint-disable-next-line no-await-in-loop
+    const sw = await scheduleTemplateWithStage(template, program, stage, `${yy}-${mm}-${dd}`)
+    result.push(sw)
+    cursor = new Date(cursor.getTime())
+    cursor.setDate(cursor.getDate() + everyDays)
+  }
+  return result
+}
+
+/**
+ * Berechnet offene (status 'offen') geplante Einheiten einer Vorlage neu,
+ * die aus einem Programm stammen. Übernimmt die aktuellen Zielwerte der Vorlage
+ * und wendet die jeweils gespeicherte Stufe erneut an. Erledigte Einheiten und
+ * Protokolle bleiben unberührt (Snapshot-Prinzip).
+ * Gibt die Anzahl aktualisierter Einheiten zurück.
+ */
+export async function recalcOpenForTemplate(templateId: string): Promise<number> {
+  const template = await db.templates.get(templateId)
+  if (!template) return 0
+  const open = await db.scheduled
+    .where('templateId')
+    .equals(templateId)
+    .filter((s) => s.status === 'offen' && !!s.stageId && !!s.programId)
+    .toArray()
+  let count = 0
+  await db.transaction('rw', db.scheduled, db.programs, async () => {
+    for (const s of open) {
+      const program = await db.programs.get(s.programId!)
+      const stage = program?.stages.find((st) => st.id === s.stageId)
+      if (!stage) continue
+      // Zielwerte/ApplyIntensity je Übung anhand der Vorlage (per exerciseId) übernehmen.
+      const exercises = s.exercises.map((e) => {
+        const tplEx = template.exercises.find((t) => t.exerciseId === e.exerciseId && t.name === e.name)
+        const withTarget = {
+          ...e,
+          targetValue: tplEx?.targetValue ?? e.targetValue,
+          applyIntensity: tplEx?.applyIntensity ?? e.applyIntensity,
+        }
+        return applyStageToExercise(withTarget, stage)
+      })
+      await db.scheduled.update(s.id, { exercises, updatedAt: now() })
+      count++
+    }
+  })
+  return count
 }
