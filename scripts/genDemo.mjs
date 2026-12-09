@@ -409,10 +409,31 @@ const templates = [
   ]),
 ]
 
+// ======================= ZIELE (Etappe 5) =======================
+const goal = (title, kind, unit, startValue, targetValue, dueDate, notes) => ({
+  id: uid(), title, kind, unit, startValue, targetValue, dueDate,
+  phaseId: undefined, status: 'offen', notes, createdAt: stamp(), updatedAt: stamp(),
+})
+const goals = [
+  // Power-Ziele (Offseason-Ende). Zieltermine grob ans Power-Phasenende gelegt.
+  goal('145 cm Hop&Go / Pedal up to front sicher (4/5)', 'training', 'cm', 130, 145, '2027-01-31', 'Sicher = ca. 4 von 5 Versuchen.'),
+  goal('155 cm Hop&Go oder Treter (1x)', 'training', 'cm', 140, 155, '2027-01-31', 'Einmal schaffen.'),
+  goal('140 cm Sidehop (1x)', 'training', 'cm', 125, 140, '2027-01-31', 'Einmal schaffen.'),
+  goal('300 cm Hinterrad-Gap (1x)', 'training', 'cm', 270, 300, '2027-01-31', 'Einmal schaffen.'),
+  // Technik/Balance (Halten/Sichern) + Ausdauer
+  goal('Technik: bestehende Techniken sichern + neue erarbeiten', 'training', '', undefined, undefined, '2027-03-21', 'Niveau halten, Repertoire erweitern.'),
+  goal('Balance beibehalten und sichern', 'training', '', undefined, undefined, '2027-03-21', undefined),
+  goal('Leistungskonstanz in Sektionen', 'training', '', undefined, undefined, '2027-03-21', 'Ausdauer/Wiederholbarkeit.'),
+  // Ergebnisziele Saison 2027
+  goal('Weltrangliste Top 14 halten', 'ergebnis', 'Platz', 12, 14, '2027-10-31', 'Saisonziel 2027.'),
+  goal('Staatsmeister werden', 'ergebnis', '', undefined, 1, '2027-10-31', 'Saisonziel 2027.'),
+]
+const goalEntries = []
+
 // ======================= SERIALISIERUNG =======================
 const backup = {
   app: 'trial-training-planner',
-  version: 6,
+  version: 7,
   exportedAt: '2026-12-07T20:00:00.000Z',
   exercises,
   templates,
@@ -424,6 +445,8 @@ const backup = {
   events,
   weekOverrides: [],
   programs,
+  goals,
+  goalEntries,
 }
 
 const min = JSON.stringify(backup)

@@ -10,6 +10,8 @@ import type {
   TrainingEvent,
   WeekOverride,
   Program,
+  Goal,
+  GoalEntry,
 } from './types'
 import { DEFAULT_CATEGORIES } from './types'
 
@@ -34,6 +36,8 @@ export class TrialDB extends Dexie {
   events!: Table<TrainingEvent, string>
   weekOverrides!: Table<WeekOverride, string>
   programs!: Table<Program, string>
+  goals!: Table<Goal, string>
+  goalEntries!: Table<GoalEntry, string>
 
   constructor() {
     super('TrialTrainingPlanner')
@@ -110,6 +114,21 @@ export class TrialDB extends Dexie {
       events: 'id, date, type',
       weekOverrides: 'id, phaseId, weekMonday',
       programs: 'id, name',
+    })
+    // V1.9 (Etappe 5): Ziele & Messungen.
+    this.version(7).stores({
+      exercises: 'id, name, category, updatedAt',
+      templates: 'id, title, category, updatedAt',
+      scheduled: 'id, date, status, templateId',
+      logs: 'id, scheduledId, date',
+      trainingTypes: 'id, name, category',
+      categories: 'key, order',
+      phases: 'id, start, end, status',
+      events: 'id, date, type',
+      weekOverrides: 'id, phaseId, weekMonday',
+      programs: 'id, name',
+      goals: 'id, status, phaseId, dueDate',
+      goalEntries: 'id, goalId, date',
     })
   }
 }

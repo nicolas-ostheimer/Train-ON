@@ -14,6 +14,7 @@ import History from './pages/History'
 import Categories from './pages/Categories'
 import Phases from './pages/Phases'
 import Programs from './pages/Programs'
+import Goals from './pages/Goals'
 
 function BottomNav() {
   const item =
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/kategorien" element={<Categories />} />
               <Route path="/phasen" element={<Phases />} />
               <Route path="/programme" element={<Programs />} />
+              <Route path="/ziele" element={<Goals />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

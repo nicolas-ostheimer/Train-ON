@@ -326,3 +326,37 @@ export interface Program {
   createdAt: number
   updatedAt: number
 }
+
+// ---------- Ziele & Messungen (Etappe 5) ----------
+
+export type GoalKind = 'ergebnis' | 'training'
+export type GoalStatus = 'offen' | 'erreicht' | 'verworfen'
+
+/** Ergebnis- oder Trainingsziel mit Werten und Termin. */
+export interface Goal {
+  id: ID
+  title: string
+  kind: GoalKind
+  unit?: string // cm, kg, Platz, ...
+  startValue?: number
+  targetValue?: number
+  stepValue?: number // Etappenwert
+  dueDate?: string // ISO
+  phaseId?: ID
+  status: GoalStatus
+  notes?: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** Einzelne Messung zu einem Ziel. */
+export interface GoalEntry {
+  id: ID
+  goalId: ID
+  date: string // ISO
+  value?: number
+  attempts?: number // Versuche
+  successes?: number // Erfolge -> Erfolgsquote
+  note?: string
+  createdAt: number
+}

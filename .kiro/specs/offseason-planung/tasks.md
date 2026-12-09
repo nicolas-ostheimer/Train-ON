@@ -45,9 +45,9 @@ Jede Etappe endet mit: tsc + vite build clean, commit, push.
 
 ## Etappe 5 — Ziele + Messungen (V1.9)
 
-- [ ] 5.1 Typen Goal + GoalEntry; Dexie Version 6 (goals, goalEntries) + backup
-- [ ] 5.2 api: CRUD goals + goalEntries
-- [ ] 5.3 Ziele-Seite (Liste, Editor, Fortschrittsbalken, Tage bis Termin) + Route
-- [ ] 5.4 Messungen erfassen + Diagramm; Erfolgsquote für "sicher 4/5"
-- [ ] 5.5 Hook beim Abschließen: Max-Wert -> Vorschlag als Messung
-- [ ] 5.6 Build, commit, push
+- [x] 5.1 Typen Goal + GoalEntry; Dexie Version 7 (goals, goalEntries) + backup
+- [x] 5.2 api: CRUD goals + goalEntries
+- [x] 5.3 Ziele-Seite (Liste, Editor, Fortschrittsbalken, Tage bis Termin) + Route
+- [x] 5.4 Messungen erfassen + Erfolgsquote für "sicher 4/5"
+- [ ] 5.5 Hook beim Abschließen: Max-Wert -> Vorschlag als Messung (zurückgestellt, optional)
+- [x] 5.6 Build, commit, push

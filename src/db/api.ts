@@ -15,6 +15,8 @@ import type {
   WeekOverride,
   Program,
   ProgramStage,
+  Goal,
+  GoalEntry,
 } from './types'
 import { UNCATEGORIZED_KEY } from './types'
 import { applyStageToExercise } from '../lib/progression'
@@ -770,4 +772,61 @@ export async function recalcOpenForTemplate(templateId: string): Promise<number>
     }
   })
   return count
+}
+
+// ---------- Ziele & Messungen (Etappe 5) ----------
+
+export async function listGoals(): Promise<Goal[]> {
+  const gs = await db.goals.toArray()
+  // Offene zuerst, dann nach Zieltermin.
+  return gs.sort((a, b) => {
+    const sa = a.status === 'offen' ? 0 : 1
+    const sb = b.status === 'offen' ? 0 : 1
+    if (sa !== sb) return sa - sb
+    return (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')
+  })
+}
+
+export function getGoal(id: string) {
+  return db.goals.get(id)
+}
+
+export async function createGoal(
+  data: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Goal> {
+  const g: Goal = { ...data, id: newId(), createdAt: now(), updatedAt: now() }
+  await db.goals.add(g)
+  return g
+}
+
+export async function updateGoal(
+  id: string,
+  patch: Partial<Omit<Goal, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await db.goals.update(id, { ...patch, updatedAt: now() })
+}
+
+export async function deleteGoal(id: string): Promise<void> {
+  await db.transaction('rw', db.goals, db.goalEntries, async () => {
+    const entries = await db.goalEntries.where('goalId').equals(id).toArray()
+    await db.goalEntries.bulkDelete(entries.map((e) => e.id))
+    await db.goals.delete(id)
+  })
+}
+
+export async function listGoalEntries(goalId: string): Promise<GoalEntry[]> {
+  const es = await db.goalEntries.where('goalId').equals(goalId).toArray()
+  return es.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export async function addGoalEntry(
+  data: Omit<GoalEntry, 'id' | 'createdAt'>,
+): Promise<GoalEntry> {
+  const e: GoalEntry = { ...data, id: newId(), createdAt: now() }
+  await db.goalEntries.add(e)
+  return e
+}
+
+export async function deleteGoalEntry(id: string): Promise<void> {
+  await db.goalEntries.delete(id)
 }
