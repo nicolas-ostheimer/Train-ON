@@ -6,8 +6,9 @@ import { CategoryBadge } from '../components/CategoryBadge'
 import { Modal } from '../components/Modal'
 import { SchedulePicker } from '../components/SchedulePicker'
 import { QuickLog } from '../components/QuickLog'
-import { IconPlus, IconCalendar, IconCheck, IconSettings, IconDumbbell, IconHistory } from '../components/icons'
-import { todayISO, formatLongDate } from '../lib/date'
+import { IconPlus, IconCalendar, IconCheck, IconSettings, IconDumbbell, IconHistory, IconTarget } from '../components/icons'
+import { todayISO, formatLongDate, formatMediumDate, fromISODate, daysBetweenISO } from '../lib/date'
+import { phaseForDate, phaseWeekIndex, phaseTotalWeeks } from '../lib/phases'
 
 export default function Dashboard() {
   const nav = useNavigate()
@@ -20,6 +21,20 @@ export default function Dashboard() {
     () => db.scheduled.where('date').equals(today).toArray(),
     [today],
   )
+
+  const phases = useLiveQuery(() => db.phases.toArray(), [])
+  const nextComp = useLiveQuery(
+    async () => {
+      const evs = await db.events.toArray()
+      return evs
+        .filter((e) => e.type === 'wettkampf' && (e.endDate ?? e.date) >= today)
+        .sort((a, b) => a.date.localeCompare(b.date))[0]
+    },
+    [today],
+  )
+
+  const currentPhase = phaseForDate(phases ?? [], today)
+  const daysToComp = nextComp ? daysBetweenISO(today, nextComp.date) : undefined
 
   const sorted = (todaysWorkouts ?? []).slice().sort(
     (a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'),
@@ -52,6 +67,33 @@ export default function Dashboard() {
           </button>
         </div>
       </header>
+
+      {/* Phase & nächster Wettkampf (Etappe 2) */}
+      {(currentPhase || nextComp) && (
+        <button className="card w-full text-left mb-4" onClick={() => nav('/phasen')}>
+          {currentPhase ? (
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: currentPhase.color ?? '#555' }} />
+              <span className="font-semibold">{currentPhase.name}</span>
+              <span className="text-sm text-text-muted ml-auto">
+                Woche {phaseWeekIndex(currentPhase, today)} von {phaseTotalWeeks(currentPhase)}
+              </span>
+            </div>
+          ) : (
+            <div className="text-sm text-text-muted">Keine aktive Phase</div>
+          )}
+          {nextComp && (
+            <div className="flex items-center gap-2 mt-2 text-sm">
+              <IconTarget width={16} height={16} className="text-accent shrink-0" />
+              <span className="text-text-secondary truncate">{nextComp.title}</span>
+              <span className="text-text-muted ml-auto shrink-0">
+                {daysToComp === 0 ? 'heute' : daysToComp === 1 ? 'morgen' : `in ${daysToComp} Tagen`}
+                {' · '}{formatMediumDate(fromISODate(nextComp.date))}
+              </span>
+            </div>
+          )}
+        </button>
+      )}
 
       {/* Zentraler Schnellzugriff (Feature 3) */}
       <div className="mb-6 flex flex-col gap-2">

@@ -6,6 +6,8 @@ import type {
   WorkoutLog,
   TrainingType,
   Category,
+  Phase,
+  TrainingEvent,
 } from './types'
 import { DEFAULT_CATEGORIES } from './types'
 
@@ -26,6 +28,8 @@ export class TrialDB extends Dexie {
   logs!: Table<WorkoutLog, string>
   trainingTypes!: Table<TrainingType, string>
   categories!: Table<Category, string>
+  phases!: Table<Phase, string>
+  events!: Table<TrainingEvent, string>
 
   constructor() {
     super('TrialTrainingPlanner')
@@ -66,6 +70,18 @@ export class TrialDB extends Dexie {
           await table.bulkAdd(DEFAULT_CATEGORIES)
         }
       })
+    // V1.6 (Etappe 2): neue Tabellen für Phasen und Termine. Bestehende Stores
+    // bleiben unverändert; vorhandene Datensätze bleiben erhalten.
+    this.version(4).stores({
+      exercises: 'id, name, category, updatedAt',
+      templates: 'id, title, category, updatedAt',
+      scheduled: 'id, date, status, templateId',
+      logs: 'id, scheduledId, date',
+      trainingTypes: 'id, name, category',
+      categories: 'key, order',
+      phases: 'id, start, end, status',
+      events: 'id, date, type',
+    })
   }
 }
 

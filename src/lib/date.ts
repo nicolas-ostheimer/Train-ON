@@ -89,3 +89,15 @@ export function formatShortDate(d: Date): string {
 export function isToday(iso: string): boolean {
   return iso === todayISO()
 }
+
+/** Ganze Tage von ISO-Datum a bis b (b - a). Negativ, wenn b vor a liegt. */
+export function daysBetweenISO(a: string, b: string): number {
+  const da = fromISODate(a)
+  const db = fromISODate(b)
+  return Math.round((db.getTime() - da.getTime()) / (24 * 3600 * 1000))
+}
+
+/** Mittellanges deutsches Datum, z.B. "Fr, 20. Nov". */
+export function formatMediumDate(d: Date): string {
+  return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })
+}

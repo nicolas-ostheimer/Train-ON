@@ -238,3 +238,38 @@ export interface WorkoutLog {
     actualExercise?: WorkoutExercise
   }[]
 }
+
+// ---------- Phasen & Termine (Etappe 2) ----------
+
+/**
+ * Trainingsphase mit Zeitraum, Farbe und Schwerpunkt.
+ * `weeklyTarget` (Etappe 3) ordnet je Trainingsart-ID ein Wochensoll zu
+ * (darf Bruchzahlen enthalten, Bedeutung: "X-mal in N Wochen").
+ */
+export interface Phase {
+  id: ID
+  name: string
+  start: string // ISO "YYYY-MM-DD"
+  end: string // ISO "YYYY-MM-DD"
+  color?: string
+  focus?: string
+  status: 'skizze' | 'ausgearbeitet'
+  notes?: string
+  weeklyTarget?: Record<ID, number>
+  createdAt: number
+  updatedAt: number
+}
+
+export type EventType = 'wettkampf' | 'test' | 'trainingslager'
+
+/** Termin im Trainingsjahr (Wettkampf, Test, Trainingslager). */
+export interface TrainingEvent {
+  id: ID
+  type: EventType
+  title: string
+  date: string // ISO "YYYY-MM-DD" (Beginn)
+  endDate?: string // ISO, optional für mehrtägige Termine
+  notes?: string
+  createdAt: number
+  updatedAt: number
+}

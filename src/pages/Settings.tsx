@@ -6,7 +6,7 @@ import { PageHeader } from '../components/PageHeader'
 import { Modal } from '../components/Modal'
 import { useToast } from '../components/Toast'
 import { useConfirm } from '../components/Confirm'
-import { IconDownload, IconUpload, IconChevronRight, IconHistory } from '../components/icons'
+import { IconDownload, IconUpload, IconChevronRight, IconHistory, IconLayers } from '../components/icons'
 import { exportToFile, readFileAsText, validateBackup, importBackup, importDemoData, type ValidationResult } from '../db/backup'
 
 export default function Settings() {
@@ -135,6 +135,15 @@ export default function Settings() {
       <div className="card mb-4">
         <h2 className="font-bold mb-3">Verwaltung</h2>
         <div className="flex flex-col gap-2">
+          <button
+            className="btn-secondary w-full justify-between"
+            onClick={() => nav('/phasen')}
+          >
+            <span className="flex items-center gap-2">
+              <IconLayers width={18} height={18} /> Phasen &amp; Termine
+            </span>
+            <IconChevronRight width={18} height={18} />
+          </button>
           <button
             className="btn-secondary w-full justify-between"
             onClick={() => nav('/historie')}

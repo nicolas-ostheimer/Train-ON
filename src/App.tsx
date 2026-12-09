@@ -12,6 +12,7 @@ import Settings from './pages/Settings'
 import TrainingTypes from './pages/TrainingTypes'
 import History from './pages/History'
 import Categories from './pages/Categories'
+import Phases from './pages/Phases'
 
 function BottomNav() {
   const item =
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="/trainingsarten" element={<TrainingTypes />} />
               <Route path="/historie" element={<History />} />
               <Route path="/kategorien" element={<Categories />} />
+              <Route path="/phasen" element={<Phases />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

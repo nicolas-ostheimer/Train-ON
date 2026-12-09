@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import type { ScheduledWorkout } from '../db/types'
 import { deleteScheduled, moveScheduled } from '../db/api'
+import { phaseForDate, phaseWeekIndex, phaseTotalWeeks } from '../lib/phases'
 import { PageHeader } from '../components/PageHeader'
 import { CategoryBadge } from '../components/CategoryBadge'
 import { SchedulePicker } from '../components/SchedulePicker'
@@ -49,6 +50,14 @@ export default function WeekPlan() {
     () => db.scheduled.where('date').between(weekStart, weekEnd, true, true).toArray(),
     [weekStart, weekEnd],
   )
+
+  const phases = useLiveQuery(() => db.phases.toArray(), [])
+
+  // Phase, die den Großteil der Woche abdeckt (Mitte der Woche als Referenz).
+  const weekPhase = useMemo(() => {
+    const midISO = toISODate(days[3])
+    return phaseForDate(phases ?? [], midISO)
+  }, [phases, days])
 
   const byDate = useMemo(() => {
     const map: Record<string, ScheduledWorkout[]> = {}
@@ -110,6 +119,18 @@ export default function WeekPlan() {
           <IconChevronRight />
         </button>
       </div>
+
+      {weekPhase && (
+        <div
+          className="rounded-xl px-3 py-2 mb-3 flex items-center gap-2"
+          style={{ backgroundColor: (weekPhase.color ?? '#555') + '22', borderLeft: `4px solid ${weekPhase.color ?? '#555'}` }}
+        >
+          <span className="font-semibold truncate">{weekPhase.name}</span>
+          <span className="text-sm text-text-muted ml-auto shrink-0">
+            Woche {phaseWeekIndex(weekPhase, toISODate(days[3]))} von {phaseTotalWeeks(weekPhase)}
+          </span>
+        </div>
+      )}
 
       <div className="mb-4">
         <button className="btn-secondary w-full" onClick={() => setQuickOpen(true)}>

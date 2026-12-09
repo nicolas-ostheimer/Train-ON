@@ -6,10 +6,12 @@ import type {
   WorkoutLog,
   TrainingType,
   Category,
+  Phase,
+  TrainingEvent,
 } from './types'
 import { DEFAULT_CATEGORIES } from './types'
 
-const EXPORT_VERSION = 3
+const EXPORT_VERSION = 4
 
 export interface BackupData {
   app: 'trial-training-planner'
@@ -23,18 +25,25 @@ export interface BackupData {
   trainingTypes?: TrainingType[]
   /** Seit V1.3 (version 3). Bei älteren Backups fehlend -> Standard-Seed greift. */
   categories?: Category[]
+  /** Seit V1.6 (version 4). Bei älteren Backups fehlend -> leeres Array. */
+  phases?: Phase[]
+  /** Seit V1.6 (version 4). Bei älteren Backups fehlend -> leeres Array. */
+  events?: TrainingEvent[]
 }
 
 /** Sammelt alle Daten und erzeugt ein Backup-Objekt. */
 export async function buildBackup(): Promise<BackupData> {
-  const [exercises, templates, scheduled, logs, trainingTypes, categories] = await Promise.all([
-    db.exercises.toArray(),
-    db.templates.toArray(),
-    db.scheduled.toArray(),
-    db.logs.toArray(),
-    db.trainingTypes.toArray(),
-    db.categories.toArray(),
-  ])
+  const [exercises, templates, scheduled, logs, trainingTypes, categories, phases, events] =
+    await Promise.all([
+      db.exercises.toArray(),
+      db.templates.toArray(),
+      db.scheduled.toArray(),
+      db.logs.toArray(),
+      db.trainingTypes.toArray(),
+      db.categories.toArray(),
+      db.phases.toArray(),
+      db.events.toArray(),
+    ])
   return {
     app: 'trial-training-planner',
     version: EXPORT_VERSION,
@@ -45,6 +54,8 @@ export async function buildBackup(): Promise<BackupData> {
     logs,
     trainingTypes,
     categories,
+    phases,
+    events,
   }
 }
 
@@ -131,7 +142,7 @@ export async function importBackup(
   data: BackupData,
   mode: 'replace' | 'merge',
 ): Promise<void> {
-  await db.transaction('rw', [db.exercises, db.templates, db.scheduled, db.logs, db.trainingTypes, db.categories], async () => {
+  await db.transaction('rw', [db.exercises, db.templates, db.scheduled, db.logs, db.trainingTypes, db.categories, db.phases, db.events], async () => {
     if (mode === 'replace') {
       await Promise.all([
         db.exercises.clear(),
@@ -140,12 +151,21 @@ export async function importBackup(
         db.logs.clear(),
         db.trainingTypes.clear(),
         db.categories.clear(),
+        db.phases.clear(),
+        db.events.clear(),
       ])
     }
     await db.exercises.bulkPut(data.exercises)
     await db.templates.bulkPut(data.templates)
     await db.scheduled.bulkPut(data.scheduled)
     await db.logs.bulkPut(data.logs)
+    // Phasen & Termine optional (Backups < version 4).
+    if (Array.isArray(data.phases)) {
+      await db.phases.bulkPut(data.phases)
+    }
+    if (Array.isArray(data.events)) {
+      await db.events.bulkPut(data.events)
+    }
     // Trainingsarten sind optional (ältere Backups haben das Feld nicht).
     if (Array.isArray(data.trainingTypes)) {
       await db.trainingTypes.bulkPut(data.trainingTypes)

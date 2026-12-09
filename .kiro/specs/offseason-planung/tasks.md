@@ -4,23 +4,23 @@ Jede Etappe endet mit: tsc + vite build clean, commit, push.
 
 ## Etappe 1 — Schnell-Tracking (V1.5)
 
-- [ ] 1.1 `quickLog()` in api.ts (Scheduled 'erledigt' + Log in Array-Transaktion)
-- [ ] 1.2 `QuickLog`-Modal (Trainingsart, Datum=heute, Dauer, Distanz, Notiz; alle optional)
-- [ ] 1.3 Einstiegspunkt auf Dashboard + Wochenplan
-- [ ] 1.4 Build (tsc+vite) prüfen, commit, push
+- [x] 1.1 `quickLog()` in api.ts (Scheduled 'erledigt' + Log in Array-Transaktion)
+- [x] 1.2 `QuickLog`-Modal (Trainingsart, Datum=heute, Dauer, Distanz, Notiz; alle optional)
+- [x] 1.3 Einstiegspunkt auf Dashboard + Wochenplan
+- [x] 1.4 Build (tsc+vite) prüfen, commit, push
 
 ## Etappe 2 — Phasen, Termine, Dashboard (V1.6)
 
-- [ ] 2.1 Typen Phase + TrainingEvent (types.ts)
-- [ ] 2.2 Dexie Version 4: phases, events; backup.ts erweitern (export/import/replace)
-- [ ] 2.3 api: CRUD für phases + events
-- [ ] 2.4 Seite Phasen verwalten (Liste, Editor) + Route
-- [ ] 2.5 Termine verwalten (im Phasen-/eigenen Bereich)
-- [ ] 2.6 Phasenband im Wochenplan ("Woche X von Y", Farbe)
-- [ ] 2.7 Dashboard: aktuelle Phase/Woche + Tage bis nächstem Wettkampf
-- [ ] 2.8 Zeitleiste über die Offseason (Phasen + Termine)
-- [ ] 2.9 Phase verschieben -> offene Einheiten optional mitwandern
-- [ ] 2.10 Build, commit, push
+- [x] 2.1 Typen Phase + TrainingEvent (types.ts)
+- [x] 2.2 Dexie Version 4: phases, events; backup.ts erweitern (export/import/replace)
+- [x] 2.3 api: CRUD für phases + events
+- [x] 2.4 Seite Phasen verwalten (Liste, Editor) + Route
+- [x] 2.5 Termine verwalten (im Phasen-/eigenen Bereich)
+- [x] 2.6 Phasenband im Wochenplan ("Woche X von Y", Farbe)
+- [x] 2.7 Dashboard: aktuelle Phase/Woche + Tage bis nächstem Wettkampf
+- [x] 2.8 Zeitleiste über die Offseason (Phasen + Termine)
+- [x] 2.9 Phase verschieben -> offene Einheiten optional mitwandern
+- [x] 2.10 Build, commit, push
 
 ## Etappe 3 — Wochensoll/Ist (V1.7)
 

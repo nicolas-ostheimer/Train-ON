@@ -134,3 +134,25 @@ export const IconHistory = (p: P) => (
     <path d="M12 7v5l3 2" />
   </svg>
 )
+
+export const IconLayers = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+    <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+  </svg>
+)
+
+export const IconTarget = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </svg>
+)
+
+export const IconFlag = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1Z" />
+    <path d="M4 22V4" />
+  </svg>
+)

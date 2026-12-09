@@ -10,6 +10,8 @@ import type {
   TrainingType,
   CategoryKey,
   Category,
+  Phase,
+  TrainingEvent,
 } from './types'
 import { UNCATEGORIZED_KEY } from './types'
 
@@ -496,4 +498,110 @@ export async function quickLog(input: QuickLogInput): Promise<ScheduledWorkout> 
     await db.logs.add(log)
   })
   return sw
+}
+
+// ---------- Phasen (Etappe 2) ----------
+
+/** Alle Phasen, nach Startdatum sortiert. */
+export async function listPhases(): Promise<Phase[]> {
+  const phases = await db.phases.toArray()
+  return phases.sort((a, b) => a.start.localeCompare(b.start))
+}
+
+export function getPhase(id: string) {
+  return db.phases.get(id)
+}
+
+export async function createPhase(
+  data: Omit<Phase, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Phase> {
+  const p: Phase = { ...data, id: newId(), createdAt: now(), updatedAt: now() }
+  await db.phases.add(p)
+  return p
+}
+
+export async function updatePhase(
+  id: string,
+  patch: Partial<Omit<Phase, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await db.phases.update(id, { ...patch, updatedAt: now() })
+}
+
+export async function deletePhase(id: string): Promise<void> {
+  await db.phases.delete(id)
+}
+
+/**
+ * Verschiebt eine Phase um eine Anzahl Tage. Optional wandern offene Einheiten
+ * (status === 'offen'), deren Datum im alten Phasenzeitraum liegt, mit.
+ * Erledigte Einheiten und Protokolle bleiben unangetastet (Snapshot-Prinzip).
+ */
+export async function shiftPhase(
+  id: string,
+  deltaDays: number,
+  moveOpenWorkouts: boolean,
+): Promise<void> {
+  const phase = await db.phases.get(id)
+  if (!phase) return
+  const shift = (iso: string): string => {
+    const [y, m, d] = iso.split('-').map(Number)
+    const dt = new Date(y, m - 1, d)
+    dt.setDate(dt.getDate() + deltaDays)
+    const yy = dt.getFullYear()
+    const mm = String(dt.getMonth() + 1).padStart(2, '0')
+    const dd = String(dt.getDate()).padStart(2, '0')
+    return `${yy}-${mm}-${dd}`
+  }
+  const oldStart = phase.start
+  const oldEnd = phase.end
+  await db.transaction('rw', db.phases, db.scheduled, async () => {
+    await db.phases.update(id, { start: shift(oldStart), end: shift(oldEnd), updatedAt: now() })
+    if (moveOpenWorkouts) {
+      const all = await db.scheduled.toArray()
+      for (const s of all) {
+        if (s.status === 'offen' && s.date >= oldStart && s.date <= oldEnd) {
+          await db.scheduled.update(s.id, { date: shift(s.date), updatedAt: now() })
+        }
+      }
+    }
+  })
+}
+
+// ---------- Termine (Etappe 2) ----------
+
+/** Alle Termine, nach Datum sortiert. */
+export async function listEvents(): Promise<TrainingEvent[]> {
+  const events = await db.events.toArray()
+  return events.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export function getEvent(id: string) {
+  return db.events.get(id)
+}
+
+export async function createEvent(
+  data: Omit<TrainingEvent, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<TrainingEvent> {
+  const e: TrainingEvent = { ...data, id: newId(), createdAt: now(), updatedAt: now() }
+  await db.events.add(e)
+  return e
+}
+
+export async function updateEvent(
+  id: string,
+  patch: Partial<Omit<TrainingEvent, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await db.events.update(id, { ...patch, updatedAt: now() })
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  await db.events.delete(id)
+}
+
+/** Nächster zukünftiger Wettkampf ab einem ISO-Datum (inkl. heute). */
+export async function nextCompetition(fromISO: string): Promise<TrainingEvent | undefined> {
+  const events = await db.events.toArray()
+  return events
+    .filter((e) => e.type === 'wettkampf' && (e.endDate ?? e.date) >= fromISO)
+    .sort((a, b) => a.date.localeCompare(b.date))[0]
 }
